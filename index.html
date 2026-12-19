@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123d59">
+<title>DawaCare — Afya Yako</title>
+<style>
+:root{--navy:#123d59;--blue:#176b87;--bg:#f3f7f9;--ink:#183344;--muted:#617786;--line:#dce6eb;--green:#16794b;--amber:#946200;--red:#a93232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--navy);color:white;padding:18px 16px 16px;position:sticky;top:0;z-index:3;box-shadow:0 2px 10px #102f421c}
+.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:white;color:var(--navy);display:grid;place-items:center;font-size:24px;font-weight:800}
+h1{font-size:20px;margin:0}.tag{font-size:12px;color:#c9dce6}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+select,input,button{font:inherit}select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:white;color:var(--ink)}
+.headerselect{width:auto;max-width:180px;background:#214d66;color:white;border-color:#638195;padding:8px;font-size:13px}
+main{max-width:760px;margin:auto;padding:16px 14px 90px}.welcome{margin:10px 0 15px}.welcome h2{font-size:22px;margin:0 0 4px}.muted{color:var(--muted);font-size:13px}
+.nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px;scrollbar-width:none}.nav button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);padding:9px 12px;border-radius:999px;font-size:13px}.nav button.active{background:var(--navy);color:white;border-color:var(--navy)}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0;box-shadow:0 2px 8px #123d5908}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{background:#edf4f7;border-radius:12px;padding:13px}.stat strong{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+h3{font-size:16px;margin:0 0 10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.pill{display:inline-block;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:650;background:#edf2f5;color:#455c69}.pill.green{background:#e5f5ec;color:var(--green)}.pill.amber{background:#fff3d7;color:var(--amber)}.pill.red{background:#fdeaea;color:var(--red)}
+button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:11px 13px;cursor:pointer;font-weight:650}button.primary{background:var(--navy);color:white}button.secondary{background:#eaf1f5;color:var(--navy)}button.danger{background:#fceaea;color:var(--red)}button:disabled{opacity:.45}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
+label{display:block;font-size:12px;color:var(--muted);margin:10px 0 5px}.notice{padding:11px 12px;background:#eaf3f7;border-radius:10px;color:#315466;font-size:13px;margin:10px 0}
+small{color:var(--muted)}.item{padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;border-top:1px solid var(--line);padding:9px 14px calc(9px + env(safe-area-inset-bottom));text-align:center;color:var(--muted);font-size:11px;backdrop-filter:blur(8px)}
+.hidden{display:none!important}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:420px){.fieldrow{grid-template-columns:1fr}.headerselect{max-width:145px}.grid{gap:8px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="topline">
+  <div class="brand"><div class="logo">+</div><div><h1>DawaCare</h1><div class="tag">Afya Yako.</div></div></div>
+  <select id="role" class="headerselect" aria-label="Choose workspace">
+   <option>Patient</option><option>Healthcare professional</option><option>Administrator</option><option>Clinic management</option>
+  </select>
+ </div>
+</header>
+<main>
+ <div class="welcome"><h2 id="welcomeTitle">Hello, Amina 👋</h2><div class="muted" id="welcomeSub">Your medication support space</div></div>
+ <div class="nav" id="nav"></div>
+ <div id="notice" class="notice">Welcome to DawaCare. This is a demonstration app with sample data.</div>
+ <section id="content"></section>
+</main>
+<footer>DAWACARE · DEMO VERSION · SAMPLE DATA ONLY</footer>
+<script>
+const KEY="dawacare_demo_v1";
+const initial={role:"Patient",page:"Overview",language:"English",doses:{d1:false,d2:false,d3:false},rx:"Pending review",professional:"Pending verification",clinic:"Sunrise Medical Clinic",plan:"Growth",cycle:"Monthly",events:["Demo workspace opened"],patient:"Amina Juma"};
+let state;
+try{state={...initial,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){state={...initial}}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function notify(s){$("notice").textContent=s;state.events.unshift(s);state.events=state.events.slice(0,30);save()}
+const navs={
+ "Patient":["Overview","My medication","My prescriptions","Caregiver"],
+ "Healthcare professional":["Overview","Prescription reviews","Patients","My credentials"],
+ "Administrator":["Overview","Professional verification","Clinics","Audit log"],
+ "Clinic management":["Overview","Subscriptions","Clinic management","Reports"]
+};
+function pill(text,type=""){return `<span class="pill ${type}">${text}</span>`}
+function card(title,body){return `<div class="card"><h3>${title}</h3>${body}</div>`}
+function stat(n,t){return `<div class="stat"><strong>${n}</strong><span>${t}</span></div>`}
+function btn(label,action,kind="primary"){return `<button class="${kind}" data-action="${action}">${label}</button>`}
+function setPage(p){state.page=p;save();render()}
+function setRole(r){state.role=r;state.page="Overview";save();render();$("role").value=r}
+function render(){
+ $("role").value=state.role;
+ $("welcomeTitle").textContent=state.role==="Patient"?"Hello, Amina 👋":state.role==="Healthcare professional"?"Professional workspace":state.role==="Administrator"?"System administration":"Clinic management";
+ $("welcomeSub").textContent=state.role+" · "+state.clinic;
+ $("nav").innerHTML=navs[state.role].map(p=>`<button class="${state.page===p?"active":""}" data-page="${p}">${p}</button>`).join("");
+ let html="";
+ if(state.role==="Patient") html=patientView();
+ if(state.role==="Healthcare professional") html=professionalView();
+ if(state.role==="Administrator") html=adminView();
+ if(state.role==="Clinic management") html=clinicView();
+ $("content").innerHTML=html;
+}
+function patientView(){
+ if(state.page==="Overview"){
+ const meds=[["d1","Medicine A","1 tablet","8:00 AM"],["d2","Medicine B","1 capsule","2:00 PM"],["d3","Medicine C","1 tablet","8:00 PM"]];
+ return `<div class="grid">${stat(Object.values(state.doses).filter(Boolean).length+"/3","Doses recorded today")}${stat("Today","Medication plan")}</div>${card("Today's medication",meds.map(([id,n,d,t])=>`<div class="item"><div class="row"><b>${n}</b>${pill(state.doses[id]?"Recorded":"Not recorded",state.doses[id]?"green":"amber")}</div><small>${d} · ${t}</small><div class="actions">${btn(state.doses[id]?"Undo recording":"Record dose taken","dose:"+id,"secondary")}</div></div>`).join(""))}<p class="muted">Recording a dose is a patient report; it does not verify that medicine was swallowed.</p>`;
+ }
+ if(state.page==="My medication")return card("My medication schedule",`<p>Medicine A · 1 tablet · 8:00 AM</p><p>Medicine B · 1 capsule · 2:00 PM</p><p>Medicine C · 1 tablet · 8:00 PM</p><small>Sample schedules only. A real schedule must come from an approved prescription.</small>`);
+ if(state.page==="My prescriptions")return card("Prescription DC-001",`<div class="row">${pill(state.rx,state.rx==="Approved"?"green":"amber")}</div><p class="muted">Sample prescription submitted for professional review.</p>${state.rx==="Approved"?"<p>Demo approval recorded. No real prescription or reminder is activated.</p>":"<p>Reminders remain inactive until the required professional approval is complete.</p>"}`);
+ return card("Caregiver support",`<p>Patients may authorize a caregiver to help manage reminders, subject to consent and access permissions.</p><label>Caregiver name</label><input id="caregiver" placeholder="Enter caregiver name"><div class="actions">${btn("Save demo caregiver","caregiver","secondary")}</div>`);
+}
+function professionalView(){
+ if(state.page==="Overview")return `<div class="grid">${stat("8","Assigned patients")}${stat("3","Pending reviews")}${stat("12","Reviewed this week")}${stat("2","Clarifications")}</div>${card("Priority task",`<b>Prescription DC-001 · Amina Juma</b><p>${pill(state.rx,state.rx==="Approved"?"green":"amber")}</p><p class="muted">Review the submitted prescription and confirm the relevant details.</p>${btn("Open review","goto:Prescription reviews")}`)}`;
+ if(state.page==="Prescription reviews")return card("Prescription review · DC-001",`<p><b>Patient:</b> Amina Juma</p><p class="muted">Fictional sample record. No clinical dosing information is supplied.</p><h3>Review checklist</h3><ul><li>Confirm patient identity and consent.</li><li>Confirm prescription authenticity and completeness.</li><li>Check instructions and schedule.</li><li>Resolve uncertainties with the issuing professional.</li><li>Confirm your professional scope and authority.</li></ul><p>Status: ${pill(state.rx,state.rx==="Approved"?"green":"amber")}</p><div class="actions">${btn("Approve demo","approve")}${btn("Reject","reject","danger")}</div>${btn("Request clarification","clarify","secondary")}<p class="muted">These controls simulate a workflow only. They do not perform clinical approval.</p>`);
+ if(state.page==="Patients")return card("Assigned patients",`<b>Amina Juma</b><p class="muted">Patient reference DC-P001 · Fictional sample</p>${btn("View sample summary","patient-summary","secondary")}`);
+ return card("Professional credentials",`<p>Category: Medical practitioner</p>${pill(state.professional,state.professional==="Verified"?"green":"amber")}<p class="muted">Real professional access requires identity and registration checks with the appropriate Tanzanian authority. This demo cannot verify credentials.</p>`);
+}
+function adminView(){
+ if(state.page==="Overview")return `<div class="grid">${stat("3","Registered clinics")}${stat("12","Professional accounts")}${stat("2","Pending verification")}${stat("0","Security alerts")}</div>${card("Administration responsibilities","<ul><li>User access and account management</li><li>Clinic registration and configuration</li><li>Professional verification workflow</li><li>Security monitoring and audit records</li></ul>"+pill("Administrators cannot make clinical approvals","amber"))}`;
+ if(state.page==="Professional verification")return card("Professional application · DC-PR-001",`<b>Dr. Daniel M.</b><p>Category: Medical practitioner</p><p>Documents: submitted (demo)</p>${pill(state.professional,state.professional==="Verified"?"green":"amber")}<div class="actions">${btn("Mark demo verified","verify")}${btn("Reject demo","verify-reject","danger")}</div><p class="muted">Marking this demo status does not verify a real licence or registration.</p>`);
+ if(state.page==="Clinics")return card("Participating institutions",`<p><b>${state.clinic}</b> ${pill("Pilot institution","green")}</p><label>Clinic name</label><input id="clinicInput" value="${esc(state.clinic)}">${btn("Save clinic name","save-clinic","secondary")}`);
+ return card("Audit log",state.events.map((e,i)=>`<div class="item"><b>${esc(e)}</b><br><small>Demo event ${i+1}</small></div>`).join(""));
+}
+function clinicView(){
+ if(state.page==="Overview")return `<div class="grid">${stat("250","Sample patient profiles")}${stat("5","Professional users")}${stat("84%","Sample recorded adherence")}${stat("92%","Sample SMS delivery")}</div>${card("Institution profile",`<label>Clinic name</label><input id="clinicInput" value="${esc(state.clinic)}">${btn("Save clinic name","save-clinic","secondary")}`)}<p class="muted">All figures are illustrative, not real clinic performance.</p>`;
+ if(state.page==="Subscriptions")return card("Subscription selection",`<label>Package</label><select id="plan"><option ${state.plan==="Starter"?"selected":""}>Starter</option><option ${state.plan==="Growth"?"selected":""}>Growth</option><option ${state.plan==="Professional"?"selected":""}>Professional</option><option ${state.plan==="Enterprise"?"selected":""}>Enterprise</option></select><label>Billing cycle</label><select id="cycle"><option ${state.cycle==="Monthly"?"selected":""}>Monthly</option><option ${state.cycle==="Annual"?"selected":""}>Annual</option></select><div class="notice">Proposed demo pricing: Starter TZS 60,000/month; Growth TZS 120,000/month; Professional TZS 220,000/month. Annual proposal: 10 months' price.</div>${btn("Save demo selection","save-plan")}`);
+ if(state.page==="Clinic management")return card("Clinic settings",`<label>Institution name</label><input id="clinicInput" value="${esc(state.clinic)}">${btn("Update clinic","save-clinic","secondary")}<div class="item">Doctors · 3 sample accounts</div><div class="item">Pharmacists · 2 sample accounts</div><div class="item">Managers · 1 sample account</div>`);
+ return card("Institutional reports",`<div class="grid">${stat("84%","Sample patient-reported dose recording")}${stat("92%","Sample SMS delivery")}</div><p class="muted">Illustrative figures only. Real reports must be calculated from validated system records.</p>${btn("Export report (demo)","export","secondary")}`);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("role").addEventListener("change",e=>setRole(e.target.value));
+$("nav").addEventListener("click",e=>{let p=e.target.dataset.page;if(p)setPage(p)});
+$("content").addEventListener("click",e=>{
+ const a=e.target.dataset.action;if(!a)return;
+ if(a.startsWith("goto:"))return setPage(a.slice(5));
+ if(a.startsWith("dose:")){let id=a.slice(5);state.doses[id]=!state.doses[id];notify("Demo dose activity updated on this device.");}
+ else if(a==="approve"){state.rx="Approved";notify("Demo prescription marked approved. No clinical approval occurred.");}
+ else if(a==="reject"){state.rx="Rejected";notify("Demo prescription marked rejected.");}
+ else if(a==="clarify"){state.rx="Clarification requested";notify("Demo clarification request recorded.");}
+ else if(a==="verify"){state.professional="Verified";notify("Demo verification status changed. No credential check occurred.");}
+ else if(a==="verify-reject"){state.professional="Rejected";notify("Demo professional application rejected.");}
+ else if(a==="save-clinic"){let v=$("clinicInput")?.value.trim();if(v)state.clinic=v;notify("Clinic name saved locally on this device.");}
+ else if(a==="save-plan"){state.plan=$("plan").value;state.cycle=$("cycle").value;notify("Demo subscription selection saved. No payment made.");}
+ else if(a==="caregiver"){let v=$("caregiver")?.value.trim();notify(v?"Demo caregiver saved: "+v:"Enter a caregiver name first.");}
+ else if(a==="patient-summary")notify("Fictional patient summary opened.");
+ else if(a==="export")notify("Report export is not connected in this prototype.");
+ save();render();
+});
+render();
+</script>
+</body></html>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>

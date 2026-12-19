@@ -1,0 +1,19 @@
+{
+  "name": "DawaCare \u2014 Afya Yako",
+  "short_name": "DawaCare",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f7f9",
+  "theme_color": "#123d59",
+  "description": "DawaCare medication adherence demo",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
